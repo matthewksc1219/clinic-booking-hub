@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>診好約 ClinicBook HK — 診所／治療師預約</title>
+<meta name="description" content="本機優先診所及治療師預約平台。病人資料只存裝置、零上傳、零追蹤、永不賣廣告。">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#f4f8f7;--surface:#fff;--text:#17322e;--muted:#5b716c;--accent:#0f766e;--accent2:#f59e0b;--border:#d7e6e2;--danger:#b42318;--radius:18px;--fs:17px}
+body.contrast{--bg:#fff;--surface:#fff;--text:#000;--muted:#222;--accent:#004d40;--border:#000}
+body.large{--fs:20px} body.xlarge{--fs:23px}
+body.lowstim{--accent:#4a7a72;--accent2:#8a9a96}
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);font-size:var(--fs);line-height:1.6}
+body.reduce-motion *{transition:none!important;animation:none!important}
+a{color:var(--accent)} button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:var(--surface);padding:10px;z-index:99}
+header{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:28px 20px}
+body.contrast header{background:#000}
+.wrap{max-width:1180px;margin:auto;padding:0 20px}
+header.wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+h1{margin:0;font-size:1.9em;line-height:1.2}.tagline{opacity:.92;margin:6px 0 0}
+.logo{flex:0 0 64px;width:64px;height:64px;object-fit:contain;background:#fff;border-radius:18px;padding:8px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--accent);color:#fff;border:2px solid var(--accent);border-radius:999px;padding:11px 20px;cursor:pointer;min-height:48px;font-weight:700}
+.btn.secondary{background:var(--surface);color:var(--accent)}.btn.warn{background:var(--surface);color:var(--danger);border-color:var(--danger)}
+.btn.small{padding:7px 14px;min-height:42px}.btn[aria-pressed="true"]{background:var(--accent2);border-color:var(--accent2);color:#1a1a1a}
+main{padding:26px 0 60px}
+.notice{background:#fff7e6;border:2px solid #f2c14e;border-radius:var(--radius);padding:16px 20px;margin-bottom:22px}
+body.contrast.notice{background:#fff;border-color:#000}
+nav.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+nav.tabs button{background:var(--surface);border:2px solid var(--border);border-radius:999px;padding:12px 20px;cursor:pointer;min-height:52px;font-weight:700;color:var(--text)}
+nav.tabs button[aria-current="page"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:22px;box-shadow:0 4px 18px rgba(15,80,70,.06)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);min-height:50px}
+textarea{min-height:90px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row.btn{flex:0 0 auto}
+.item{border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:12px 0;background:var(--surface)}
+.item h3{margin:0 0 4px}.muted{color:var(--muted)}.badge{display:inline-block;padding:2px 12px;border-radius:999px;background:#e0f2ef;color:#0b4f48;font-weight:700;font-size:.88em}
+.badge.over{background:#fde8e5;color:#8a1c12}.badge.today{background:#fff0c2;color:#6b4e00}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:16px 0}
+.week button{padding:14px 4px;border-radius:14px;border:2px solid var(--border);background:var(--surface);cursor:pointer;color:var(--text)}
+.week button[aria-pressed="true"]{border-color:var(--accent);background:#e0f2ef;font-weight:800}
+.stat{text-align:center;padding:20px}.stat b{font-size:2em;display:block;color:var(--accent)}
+.hidden{display:none!important}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17322e;color:#fff;padding:14px 24px;border-radius:999px;z-index:60;max-width:92vw;text-align:center}
+#lockScreen{position:fixed;inset:0;background:var(--bg);z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
+#lockScreen.card{max-width:420px;width:100%}
+footer{padding:30px 20px;color:var(--muted);text-align:center}
+.check{display:flex;gap:10px;align-items:center;margin:12px 0}.check input{width:26px;height:26px;flex:0 0 auto}
+.days{display:flex;gap:8px;flex-wrap:wrap}.days label{display:flex;gap:6px;align-items:center;border:1px solid var(--border);padding:8px 12px;border-radius:999px;margin:4px 0}
+.days input{width:22px;height:22px;min-height:auto}
+@media(max-width:640px){.week{grid-template-columns:repeat(4,1fr)}h1{font-size:1.5em}.card{padding:18px}}
+@media print{header,nav.tabs,.no-print,footer{display:none!important}body{background:#fff}.card{box-shadow:none;border:none}}
+header img.logo{flex:0 0 64px!important;width:64px!important;height:64px!important}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip / 跳到內容</a>
+<div id="lockScreen" class="hidden" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+<div class="card"><h2 id="lockTitle">🔒 PIN</h2>
+<label for="pinInput">PIN</label><input id="pinInput" type="password" inputmode="numeric" autocomplete="off">
+<p><button class="btn" id="unlockBtn" style="width:100%">Unlock / 解鎖</button></p>
+<p class="muted" id="lockMsg" aria-live="polite"></p></div>
+</div>
+<header><div class="wrap">
+<div class="row" style="flex:1;min-width:260px"><img class="logo" src="icon.svg" alt="">
+<div><h1 data-i18n="appName">診好約 ClinicBook HK</h1><p class="tagline" data-i18n="tagline">診所／治療師預約 · 資料只存呢部裝置</p></div></div>
+<div class="toolbar no-print">
+<button class="btn secondary" id="modeSimple" aria-pressed="true" data-i18n="simple">一般模式</button>
+<button class="btn secondary" id="modeAdv" aria-pressed="false" data-i18n="advanced">進階模式</button>
+<select id="langSel" aria-label="Language" style="width:auto">
+<option value="zh-Hant">繁體中文</option><option value="zh-Hans">简体中文</option><option value="en">English</option>
+</select>
+<button class="btn secondary" id="readBtn" data-i18n="readAloud">朗讀</button>
+<button class="btn secondary hidden" id="lockBtn" data-i18n="lock">上鎖</button>
+</div>
+</div></header>
+<main id="main" class="wrap">
+<div id="updateBanner" class="notice hidden" role="status"><span data-i18n="updateAvailable">有新版本可用，請向管理員查詢更新。</span>
+<button class="btn small secondary" id="dismissUpdate" data-i18n="dismiss">知道</button></div>
+<div class="notice" role="note"><strong data-i18n="disclaimer">重要：本平台只做預約行政，唔做醫療診斷、唔取代醫療紀錄系統（EMR）。請勿輸入詳細病歷。</strong><br>
+<span data-i18n="privacy">病人資料只存呢部裝置（localStorage），零上傳、零追蹤、永不賣廣告。匯出檔案含病人姓名，請妥善保管。</span></div>
+
+<nav class="tabs no-print" id="tabs" aria-label="Sections"></nav>
+<div id="toast" class="hidden" aria-live="polite"></div>
+
+<section data-panel="today">
+<div class="grid" id="todayStats"></div>
+<div class="card"><h2 data-i18n="today">今日預約</h2><div id="todayList"></div>
+<p class="no-print"><button class="btn" data-goto="appointments" data-i18n="addAppt">新增預約</button></p></div>
+</section>
+
+<section data-panel="calendar" class="hidden">
+<div class="card"><h2 data-i18n="calendar">預約日曆</h2>
+<label for="calDate" data-i18n="date">日期</label><input type="date" id="calDate">
+<div class="week" id="weekStrip" role="group" aria-label="Week"></div>
+<div id="calList"></div></div>
+</section>
+
+<section data-panel="appointments" class="hidden">
+<div class="grid2">
+<form class="card" id="apptForm"><h2 data-i18n="addAppt">新增／編輯預約</h2>
+<input type="hidden" id="fId">
+<label for="fPatient" data-i18n="patient">病人姓名 *</label><input id="fPatient" required autocomplete="off">
+<label for="fPhone" data-i18n="phone">聯絡電話（可選）</label><input id="fPhone" autocomplete="off">
+<label for="fTherapist" data-i18n="therapist">治療師／醫生 *</label><select id="fTherapist"></select>
+<div class="row"><div><label for="fDate" data-i18n="date">日期</label><input type="date" id="fDate" required></div>
+<div><label for="fStart" data-i18n="start">開始</label><input type="time" id="fStart" value="10:00" required></div>
+<div><label for="fEnd" data-i18n="end">結束</label><input type="time" id="fEnd" value="10:45" required></div></div>
+<label for="fService" data-i18n="service">服務類別（行政分類）</label>
+<select id="fService"><option>物理治療</option><option>職業治療</option><option>言語治療</option><option>心理輔導</option><option>普通科覆診</option><option>其他</option></select>
+<label for="fStatus" data-i18n="status">狀態</label>
+<select id="fStatus"><option value="booked">booked</option><option value="arrived">arrived</option><option value="done">done</option><option value="cancelled">cancelled</option><option value="noshow">noshow</option></select>
+<label for="fFollow" data-i18n="followupDate">下次覆診日期（可選）</label><input type="date" id="fFollow">
+<label for="fNote" data-i18n="note">行政備註（勿填病歷）</label><textarea id="fNote"></textarea>
+<p class="muted" id="formMsg" aria-live="polite"></p>
+<div class="row"><button class="btn" type="submit" data-i18n="save">儲存</button>
+<button class="btn secondary" type="button" id="resetForm" data-i18n="cancel">清除</button></div>
+</form>
+<div class="card"><h2 data-i18n="appointments">預約列表</h2>
+<label for="searchBox" data-i18n="search">搜尋姓名／電話</label><input id="searchBox">
+<div id="apptList"></div></div>
+</div>
+</section>
+
+<section data-panel="followup" class="hidden">
+<div class="card"><h2 data-i18n="followup">覆診提醒清單</h2>
+<p class="muted" data-i18n="followNote">顯示逾期、今日到期及未來 14 日覆診。提醒要人手複製範本發送，唔會自動發送。</p>
+<div id="followList"></div></div>
+</section>
+
+<section data-panel="therapists" class="hidden">
+<div class="grid2">
+<form class="card" id="therForm"><h2 data-i18n="addTherapist">治療師排班</h2><input type="hidden" id="tId">
+<label for="tName" data-i18n="patient">姓名</label><input id="tName" required>
+<label for="tRole" data-i18n="role">職稱</label><input id="tRole" placeholder="物理治療師">
+<label data-i18n="workDays">工作日</label><div class="days" id="tDays"></div>
+<div class="row"><div><label for="tStart" data-i18n="start">開始</label><input type="time" id="tStart" value="09:00"></div>
+<div><label for="tEnd" data-i18n="end">結束</label><input type="time" id="tEnd" value="18:00"></div>
+<div><label for="tSlot" data-i18n="slot">每節分鐘</label><input type="number" id="tSlot" value="45" min="5" step="5"></div></div>
+<label for="tLeave" data-i18n="leave">休假日期（逗號分隔 YYYY-MM-DD）</label><input id="tLeave">
+<p><button class="btn" type="submit" data-i18n="save">儲存</button></p></form>
+<div class="card"><h2 data-i18n="therapists">治療師</h2><div id="therList"></div></div>
+</div>
+</section>
+
+<section data-panel="waitlist" class="hidden">
+<div class="grid2">
+<form class="card" id="waitForm"><h2 data-i18n="addWait">加入等候名單</h2>
+<label for="wPatient" data-i18n="patient">病人姓名</label><input id="wPatient" required>
+<label for="wPhone" data-i18n="phone">聯絡電話</label><input id="wPhone">
+<label for="wTherapist" data-i18n="therapist">治療師</label><select id="wTherapist"></select>
+<label for="wPref" data-i18n="preferred">希望時段</label><input id="wPref" placeholder="平日下午">
+<label for="wPriority" data-i18n="priority">優先次序</label>
+<select id="wPriority"><option value="high">high</option><option value="normal" selected>normal</option><option value="low">low</option></select>
+<p><button class="btn" type="submit" data-i18n="save">儲存</button></p></form>
+<div class="card"><h2 data-i18n="waitlist">等候名單</h2><p class="muted" data-i18n="waitNote">有人取消時，按優先次序人手聯絡；唔會自動通知。</p><div id="waitList"></div></div>
+</div>
+</section>
+
+<section data-panel="visits" class="hidden">
+<div class="card"><h2 data-i18n="visits">簡單到診紀錄</h2>
+<p class="muted" data-i18n="visitNote">只記到診時間同行政備註，唔係醫療紀錄。</p><div id="visitList"></div></div>
+</section>
+
+<section data-panel="reports" class="hidden">
+<div class="card"><h2 data-i18n="reports">報表</h2>
+<div class="row"><div><label for="rFrom" data-i18n="from">由</label><input type="date" id="rFrom"></div>
+<div><label for="rTo" data-i18n="to">至</label><input type="date" id="rTo"></div></div>
+<div class="grid" id="reportStats" style="margin-top:18px"></div>
+<p class="no-print row"><button class="btn" id="csvBtn" data-i18n="downloadCsv">下載 CSV</button>
+<button class="btn secondary" id="printBtn" data-i18n="print">列印</button></p>
+<p class="muted" data-i18n="exportWarn">CSV 含病人姓名同電話，請加密保管、唔好用個人電郵亂傳。</p>
+<div id="reportList"></div></div>
+</section>
+
+<section data-panel="templates" class="hidden">
+<div class="card"><h2 data-i18n="templates">提醒訊息範本</h2>
+<p class="muted" data-i18n="noAutoSend">只複製文字，唔自動發送、唔收集通訊帳號密碼。請貼去診所正式渠道人手發送。</p>
+<label for="clinicName" data-i18n="clinicName">診所名稱</label><input id="clinicName" value="診好約示範診所">
+<label for="tplSel" data-i18n="template">範本</label>
+<select id="tplSel"><option value="confirm">confirm</option><option value="reminder">reminder</option><option value="follow">follow</option><option value="wait">wait</option><option value="cancel">cancel</option></select>
+<label for="tplAppt" data-i18n="appointments">預約</label><select id="tplAppt"></select>
+<label for="tplOut" data-i18n="template">內容</label><textarea id="tplOut" rows="6"></textarea>
+<p><button class="btn" id="copyTpl" data-i18n="copy">複製</button></p></div>
+</section>
+
+<section data-panel="ai" class="hidden">
+<div class="card"><h2 data-i18n="aiTitle">AI 行政分析（可選）</h2>
+<p data-i18n="aiNote">健康資料預設唔送雲端。無 Key 都可用本機分析。最多 5 個自帶 Agent，Key 只存裝置、匯出剔除、費用自付。</p>
+<p class="muted" data-i18n="localFirst">推薦次序：本地 Ollama／LM Studio／Jan／GPT4All／llama.cpp（完全本機）→ 免費額度（唔綁卡優先）→ 付費（明示收費）。額度用完降級本機，唔彈付費升級。</p>
+<div id="agentList"></div>
+<h3 data-i18n="preview">傳送前預覽（匿名彙總）</h3><pre id="aiPreview" style="white-space:pre-wrap;background:var(--bg);padding:16px;border-radius:12px"></pre>
+<label class="check"><input type="checkbox" id="aiConfirm"><span data-i18n="sendConfirm">我確認只傳送上面匿名彙總，唔含姓名／電話／備註</span></label>
+<p class="row"><button class="btn" id="localAnalyse" data-i18n="analyse">本機分析（無 Key）</button>
+<button class="btn secondary" id="cloudAnalyse" data-i18n="cloudAnalyse">用已選 Agent 分析</button></p>
+<div id="aiResult" aria-live="polite"></div></div>
+</section>
+
+<section data-panel="settings" class="hidden">
+<div class="grid2">
+<div class="card"><h2 data-i18n="settings">設定與無障礙</h2>
+<label for="roleSel" data-i18n="roleSel">目前角色（本機權限示範）</label>
+<select id="roleSel"><option value="admin">admin</option><option value="frontdesk">frontdesk</option><option value="therapist">therapist</option></select>
+<p class="muted" id="permNote"></p>
+<label for="fontSel" data-i18n="fontSize">字體大小</label>
+<select id="fontSel"><option value="">標準</option><option value="large">大</option><option value="xlarge">特大</option></select>
+<label class="check"><input type="checkbox" id="contrastChk"><span data-i18n="contrast">高對比</span></label>
+<label class="check"><input type="checkbox" id="motionChk"><span data-i18n="reduceMotion">減少動畫</span></label>
+<label class="check"><input type="checkbox" id="lowChk"><span data-i18n="lowStim">低刺激配色</span></label>
+<h3>PIN</h3><label for="newPin" data-i18n="setPin">設定 PIN（4–8 位，留空清除）</label>
+<input id="newPin" type="password" inputmode="numeric" autocomplete="new-password">
+<p><button class="btn secondary" id="savePin" data-i18n="save">儲存</button></p>
+<p class="muted">PIN 只存雜湊喺裝置，唔係加密；裝置遺失仍要靠裝置鎖同加密備份。</p></div>
+<div class="card"><h2 data-i18n="help">資料與說明</h2>
+<p data-i18n="neverAds">敏感健康行政工具：永不賣廣告、無追蹤器。</p>
+<p class="row"><button class="btn" id="exportBtn" data-i18n="exportData">匯出備份 JSON</button>
+<label class="btn secondary" style="text-align:center;cursor:pointer"><span data-i18n="importData">匯入備份</span>
+<input type="file" id="importFile" accept=".json,application/json" class="hidden"></label></p>
+<p class="row"><button class="btn secondary" id="demoBtn" data-i18n="loadDemo">載入示範資料</button>
+<button class="btn warn" id="clearBtn" data-i18n="clearDemo">清除全部本機資料</button></p>
+<p class="muted"><span data-i18n="version">版本</span> v1.0.0 · ClinicBookingHub</p>
+<p class="muted" data-i18n="helpText">首次開啟需要網絡載入；之後可離線使用（PWA）。請定期匯出加密備份，並遵守《個人資料（私隱）條例》。</p></div>
+</div>
+</section>
+</main>
+<footer>診好約 ClinicBook HK v1.0.0 · <span data-i18n="neverAds">永不賣廣告</span> · Local-first · No tracking</footer>
+<script src="core.js"></script>
+<script>
+'use strict';
+var APP_VERSION='1.0.0', LS='clinicBookingHub.v1', LS_SET='clinicBookingHub.settings', LS_KEYS='clinicBookingHub.keys';
+var I18N={
+'zh-Hant':{appName:'診好約 ClinicBook HK',tagline:'診所／治療師預約 · 資料只存呢部裝置',simple:'一般模式',advanced:'進階模式',readAloud:'朗讀',lock:'上鎖',today:'今日預約',calendar:'預約日曆',appointments:'預約',followup:'覆診提醒',therapists:'治療師排班',waitlist:'等候名單',visits:'到診紀錄',reports:'報表',templates:'提醒範本',ai:'AI 分析',settings:'設定',help:'說明',disclaimer:'重要：本平台只做預約行政，唔做醫療診斷、唔取代醫療紀錄系統（EMR）。請勿輸入詳細病歷。',privacy:'病人資料只存呢部裝置（localStorage），零上傳、零追蹤、永不賣廣告。匯出檔案含病人姓名，請妥善保管。',addAppt:'新增／編輯預約',patient:'姓名 *',phone:'聯絡電話（可選）',therapist:'治療師／醫生 *',date:'日期',start:'開始',end:'結束',service:'服務類別（行政分類）',status:'狀態',followupDate:'下次覆診日期（可選）',note:'行政備註（勿填病歷）',save:'儲存',cancel:'清除',search:'搜尋姓名／電話',booked:'已預約',arrived:'已到診',done:'已完成',cancelled:'已取消',noshow:'未到診',checkin:'到診簽到',complete:'完成',edit:'編輯',del:'刪除',conflict:'時間同同一治療師另一預約重疊，請改時間。',outside:'注意：時間喺治療師排班／休假之外。',invalid:'請填姓名、治療師、日期同正確時間。',saved:'已儲存',confirmDelete:'確定刪除？',empty:'暫時冇紀錄',addTherapist:'治療師排班',role:'職稱',workDays:'工作日',slot:'每節分鐘',leave:'休假日期（逗號分隔 YYYY-MM-DD）',addWait:'加入等候名單',priority:'優先次序',high:'高',normal:'一般',low:'低',preferred:'希望時段',promote:'安排預約',followNote:'顯示逾期、今日到期及未來 14 日覆診。提醒要人手複製範本發送，唔會自動發送。',waitNote:'有人取消時，按優先次序人手聯絡；唔會自動通知。',visitNote:'只記到診時間同行政備註，唔係醫療紀錄。',from:'由',to:'至',downloadCsv:'下載 CSV',print:'列印',total:'總預約',completion:'完成率',noshowRate:'未到診率',exportWarn:'CSV 含病人姓名同電話，請加密保管、唔好用個人電郵亂傳。',template:'範本',copy:'複製',copied:'已複製，請貼去正式渠道人手發送',noAutoSend:'只複製文字，唔自動發送、唔收集通訊帳號密碼。請貼去診所正式渠道人手發送。',clinicName:'診所名稱',aiTitle:'AI 行政分析（可選）',aiNote:'健康資料預設唔送雲端。無 Key 都可用本機分析。最多 5 個自帶 Agent，Key 只存裝置、匯出剔除、費用自付。',localFirst:'推薦次序：本地 Ollama／LM Studio／Jan／GPT4All／llama.cpp（完全本機）→ 免費額度（唔綁卡優先）→ 付費（明示收費）。額度用完降級本機，唔彈付費升級。',preview:'傳送前預覽（匿名彙總）',sendConfirm:'我確認只傳送上面匿名彙總，唔含姓名／電話／備註',analyse:'本機分析（無 Key）',cloudAnalyse:'用已選 Agent 分析',roleSel:'目前角色（本機權限示範）',admin:'管理員',frontdesk:'前台',therapistRole:'治療師',fontSize:'字體大小',contrast:'高對比',reduceMotion:'減少動畫',lowStim:'低刺激配色',setPin:'設定 PIN（4–8 位，留空清除）',exportData:'匯出備份 JSON',importData:'匯入備份',loadDemo:'載入示範資料',clearDemo:'清除全部本機資料',version:'版本',neverAds:'永不賣廣告、無追蹤器',helpText:'首次開啟需要網絡載入；之後可離線使用（PWA）。請定期匯出加密備份，並遵守《個人資料（私隱）條例》。',updateAvailable:'有新版本可用，請向管理員查詢更新。',dismiss:'知道',overdue:'逾期',dueToday:'今日到期',upcoming:'即將到期',arrival:'到診時間',permAdmin:'管理員：全部功能。',permFront:'前台：預約／等候／範本／報表；唔可改 AI Key 同設定。',permTher:'治療師：睇預約同到診；唔可匯出全部資料。',noPerm:'目前角色冇呢個權限。',agent:'Agent',provider:'供應商',model:'模型',key:'API Key（只存裝置）',test:'測試連線',use:'使用',stable:'運作穩定，繼續按覆診清單跟進。',noShowHigh:'未到診率偏高，建議加強人手提醒同取消政策說明。',busyHour:'最繁忙時段係 {h}:00，可考慮分散排班。',waitlistLong:'等候名單較長，有取消時優先聯絡高優先者。',tplConfirm:'{patient} 您好，已為您預約 {date} {start}，治療師：{therapist}。如需改期請致電診所。',tplReminder:'溫馨提示：{patient} 您好，明日 {date} {start} 有預約（{therapist}），請提早 10 分鐘到達。',tplFollow:'{patient} 您好，您的覆診日期係 {followup}，歡迎致電預約合適時間。',tplWait:'{patient} 您好，等候名單有空檔：{date} {start}（{therapist}），請盡快回覆是否接受。',tplCancel:'{patient} 您好，您 {date} {start} 的預約已取消。如需重新預約請聯絡我們。',sun:'日',mon:'一',tue:'二',wed:'三',thu:'四',fri:'五',sat:'六'},
+'zh-Hans':{appName:'诊好约 ClinicBook HK',tagline:'诊所／治疗师预约 · 资料只存这部装置',simple:'一般模式',advanced:'进阶模式',readAloud:'朗读',lock:'上锁',today:'今日预约',calendar:'预约日历',appointments:'预约',followup:'复诊提醒',therapists:'治疗师排班',waitlist:'等候名单',visits:'到诊纪录',reports:'报表',templates:'提醒范本',ai:'AI 分析',settings:'设定',help:'说明',disclaimer:'重要：本平台只做预约行政，不做医疗诊断、不取代医疗纪录系统（EMR）。请勿输入详细病历。',privacy:'病人资料只存这部装置（localStorage），零上传、零追踪、永不卖广告。汇出档案含病人姓名，请妥善保管。',addAppt:'新增／编辑预约',patient:'姓名 *',phone:'联络电话（可选）',therapist:'治疗师／医生 *',date:'日期',start:'开始',end:'结束',service:'服务类别（行政分类）',status:'状态',followupDate:'下次复诊日期（可选）',note:'行政备注（勿填病历）',save:'储存',cancel:'清除',search:'搜寻姓名／电话',booked:'已预约',arrived:'已到诊',done:'已完成',cancelled:'已取消',noshow:'未到诊',checkin:'到诊签到',complete:'完成',edit:'编辑',del:'删除',conflict:'时间与同一治疗师另一预约重叠，请改时间。',outside:'注意：时间在治疗师排班／休假之外。',invalid:'请填姓名、治疗师、日期和正确时间。',saved:'已储存',confirmDelete:'确定删除？',empty:'暂时没有纪录',addTherapist:'治疗师排班',role:'职称',workDays:'工作日',slot:'每节分钟',leave:'休假日期（逗号分隔 YYYY-MM-DD）',addWait:'加入等候名单',priority:'优先次序',high:'高',normal:'一般',low:'低',preferred:'希望时段',promote:'安排预约',followNote:'显示逾期、今日到期及未来 14 日复诊。提醒要人手复制范本发送，不会自动发送。',waitNote:'有人取消时，按优先次序人手联络；不会自动通知。',visitNote:'只记到诊时间和行政备注，不是医疗纪录。',from:'由',to:'至',downloadCsv:'下载 CSV',print:'列印',total:'总预约',completion:'完成率',noshowRate:'未到诊率',exportWarn:'CSV 含病人姓名和电话，请加密保管、不要用个人电邮乱传。',template:'范本',copy:'复制',copied:'已复制，请贴去正式渠道人手发送',noAutoSend:'只复制文字，不自动发送、不收集通讯帐号密码。请贴去诊所正式渠道人手发送。',clinicName:'诊所名称',aiTitle:'AI 行政分析（可选）',aiNote:'健康资料预设不送云端。无 Key 都可用本机分析。最多 5 个自带 Agent，Key 只存装置、汇出剔除、费用自付。',localFirst:'推荐次序：本地 Ollama／LM Studio／Jan／GPT4All／llama.cpp（完全本机）→ 免费额度（不绑卡优先）→ 付费（明示收费）。额度用完降级本机，不弹付费升级。',preview:'传送前预览（匿名汇总）',sendConfirm:'我确认只传送上面匿名汇总，不含姓名／电话／备注',analyse:'本机分析（无 Key）',cloudAnalyse:'用已选 Agent 分析',roleSel:'目前角色（本机权限示范）',admin:'管理员',frontdesk:'前台',therapistRole:'治疗师',fontSize:'字体大小',contrast:'高对比',reduceMotion:'减少动画',lowStim:'低刺激配色',setPin:'设定 PIN（4–8 位，留空清除）',exportData:'汇出备份 JSON',importData:'汇入备份',loadDemo:'载入示范资料',clearDemo:'清除全部本机资料',version:'版本',neverAds:'永不卖广告、无追踪器',helpText:'首次开启需要网络载入；之后可离线使用（PWA）。请定期汇出加密备份，并遵守《个人资料（私隐）条例》。',updateAvailable:'有新版本可用，请向管理员查询更新。',dismiss:'知道',overdue:'逾期',dueToday:'今日到期',upcoming:'即将到期',arrival:'到诊时间',permAdmin:'管理员：全部功能。',permFront:'前台：预约／等候／范本／报表；不可改 AI Key 和设定。',permTher:'治疗师：看预约和到诊；不可汇出全部资料。',noPerm:'目前角色没有这个权限。',agent:'Agent',provider:'供应商',model:'模型',key:'API Key（只存装置）',test:'测试连线',use:'使用',stable:'运作稳定，继续按复诊清单跟进。',noShowHigh:'未到诊率偏高，建议加强人手提醒和取消政策说明。',busyHour:'最繁忙时段是 {h}:00，可考虑分散排班。',waitlistLong:'等候名单较长，有取消时优先联络高优先者。',tplConfirm:'{patient} 您好，已为您预约 {date} {start}，治疗师：{therapist}。如需改期请致电诊所。',tplReminder:'温馨提示：{patient} 您好，明日 {date} {start} 有预约（{therapist}），请提早 10 分钟到达。',tplFollow:'{patient} 您好，您的复诊日期是 {followup}，欢迎致电预约合适时间。',tplWait:'{patient} 您好，等候名单有空档：{date} {start}（{therapist}），请尽快回复是否接受。',tplCancel:'{patient} 您好，您 {date} {start} 的预约已取消。如需重新预约请联络我们。',sun:'日',mon:'一',tue:'二',wed:'三',thu:'四',fri:'五',sat:'六'},
+'en':{appName:'ClinicBook HK',tagline:'Clinic / therapist booking · data stays on this device',simple:'Simple mode',advanced:'Advanced mode',readAloud:'Read aloud',lock:'Lock',today:"Today's appointments",calendar:'Calendar',appointments:'Appointments',followup:'Follow-up reminders',therapists:'Therapist roster',waitlist:'Waitlist',visits:'Visit records',reports:'Reports',templates:'Message templates',ai:'AI analysis',settings:'Settings',help:'Help',disclaimer:'Important: booking admin only. No medical diagnosis and not a replacement for an EMR. Do not enter detailed medical history.',privacy:'Patient data stays on this device (localStorage). No upload, no tracking, never any ads. Exports contain names — store securely.',addAppt:'Add / edit appointment',patient:'Name *',phone:'Phone (optional)',therapist:'Therapist / doctor *',date:'Date',start:'Start',end:'End',service:'Service (admin category)',status:'Status',followupDate:'Next follow-up (optional)',note:'Admin note (no medical history)',save:'Save',cancel:'Clear',search:'Search name / phone',booked:'Booked',arrived:'Arrived',done:'Done',cancelled:'Cancelled',noshow:'No-show',checkin:'Check in',complete:'Complete',edit:'Edit',del:'Delete',conflict:'Overlaps another appointment for the same therapist.',outside:'Note: outside roster hours / on leave.',invalid:'Enter name, therapist, date and a valid time.',saved:'Saved',confirmDelete:'Delete this?',empty:'No records yet',addTherapist:'Therapist roster',role:'Title',workDays:'Work days',slot:'Minutes per session',leave:'Leave dates (comma-separated YYYY-MM-DD)',addWait:'Add to waitlist',priority:'Priority',high:'High',normal:'Normal',low:'Low',preferred:'Preferred time',promote:'Book appointment',followNote:'Overdue, due today and next 14 days. Copy a template and send manually — never auto-sent.',waitNote:'When someone cancels, contact in priority order manually. No auto notification.',visitNote:'Arrival time and admin notes only — not a medical record.',from:'From',to:'To',downloadCsv:'Download CSV',print:'Print',total:'Total appointments',completion:'Completion rate',noshowRate:'No-show rate',exportWarn:'CSV contains names and phone numbers. Encrypt and do not forward casually.',template:'Template',copy:'Copy',copied:'Copied — paste into your official channel and send manually',noAutoSend:'Copy only. Never auto-sends and never collects messaging passwords.',clinicName:'Clinic name',aiTitle:'AI admin analysis (optional)',aiNote:'Health data is never sent to the cloud by default. Local analysis works without a key. Up to 5 bring-your-own agents; keys stay on device, excluded from exports, costs are yours.',localFirst:'Recommended: local Ollama / LM Studio / Jan / GPT4All / llama.cpp (fully on-device) → free tiers (no card first) → paid (clearly labelled). Quota exhaustion falls back locally.',preview:'Pre-send preview (anonymous aggregate)',sendConfirm:'I confirm only the aggregate above is sent — no names, phones or notes',analyse:'Local analysis (no key)',cloudAnalyse:'Analyse with selected agent',roleSel:'Current role (local permission demo)',admin:'Admin',frontdesk:'Front desk',therapistRole:'Therapist',fontSize:'Font size',contrast:'High contrast',reduceMotion:'Reduce motion',lowStim:'Low-stimulation colours',setPin:'Set PIN (4–8 digits, blank to clear)',exportData:'Export backup JSON',importData:'Import backup',loadDemo:'Load demo data',clearDemo:'Clear all local data',version:'Version',neverAds:'Never any ads, no trackers',helpText:'First open needs network; then works offline (PWA). Export encrypted backups and follow the Personal Data (Privacy) Ordinance.',updateAvailable:'A new version is available. Ask your admin about updating.',dismiss:'Got it',overdue:'Overdue',dueToday:'Due today',upcoming:'Upcoming',arrival:'Arrival time',permAdmin:'Admin: all features.',permFront:'Front desk: booking / waitlist / templates / reports; cannot change AI keys or settings.',permTher:'Therapist: view appointments and visits; cannot export all data.',noPerm:'Your current role cannot do this.',agent:'Agent',provider:'Provider',model:'Model',key:'API key (device only)',test:'Test connection',use:'Use',stable:'Stable — keep following the follow-up list.',noShowHigh:'No-show rate is high; strengthen manual reminders and cancellation policy.',busyHour:'Busiest hour is {h}:00; consider spreading the roster.',waitlistLong:'Waitlist is long; contact high priority first on cancellations.',tplConfirm:'[{clinic}] Hello {patient}, your appointment is {date} {start} with {therapist}. Call us to reschedule.',tplReminder:'[{clinic}] Reminder: {patient}, tomorrow {date} {start} with {therapist}. Please arrive 10 minutes early.',tplFollow:'[{clinic}] Hello {patient}, your follow-up is due {followup}. Call us to book a time.',tplWait:'[{clinic}] Hello {patient}, a waitlist slot opened: {date} {start} with {therapist}. Please reply soon.',tplCancel:'[{clinic}] Hello {patient}, your {date} {start} appointment is cancelled. Contact us to rebook.',sun:'Sun',mon:'Mon',tue:'Tue',wed:'Wed',thu:'Thu',fri:'Fri',sat:'Sat'}
+};
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function save(){localStorage.setItem(LS,JSON.stringify(db));localStorage.setItem(LS_SET,JSON.stringify(settings));}
+var settings=Object.assign({lang:'zh-Hant',mode:'simple',role:'admin',font:'',contrast:false,motion:false,low:false,pinHash:'',dismissedVersion:''},load(LS_SET,{}));
+var db=load(LS,null);
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function demoData(){var t=todayISO();return{therapists:[{id:'th1',name:'陳治療師（示範）',role:'物理治療師',days:[1,2,3,4,5],start:'09:00',end:'18:00',slot:45,leave:[]},{id:'th2',name:'李醫生（示範）',role:'普通科',days:[1,3,5,6],start:'10:00',end:'19:00',slot:30,leave:[]}],
+appointments:[{id:uid(),patient:'示範病人甲',phone:'90000001',therapistId:'th1',date:t,start:'10:00',end:'10:45',service:'物理治療',status:'booked',followupDate:ClinicCore.addDays(t,7),note:'示範資料，可清除',arrival:''},
+{id:uid(),patient:'示範病人乙',phone:'90000002',therapistId:'th2',date:t,start:'11:00',end:'11:30',service:'普通科覆診',status:'arrived',followupDate:ClinicCore.addDays(t,-1),note:'',arrival:'10:52'}],
+waitlist:[{id:uid(),patient:'示範等候者',phone:'90000003',therapistId:'th1',preferred:'平日下午',priority:'high',createdAt:new Date().toISOString()}]}}
+if(!db||!db.therapists){db=demoData();save()}
+var agents=load(LS_KEYS,[]); while(agents.length<5)agents.push({provider:'ollama',model:'',key:'',use:agents.length===0});
+function t(k){return (I18N[settings.lang]&&I18N[settings.lang][k])||I18N['zh-Hant'][k]||k}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function therName(id){var x=db.therapists.find(function(v){return v.id===id});return x?x.name:'—'}
+function toast(m){var el=document.getElementById('toast');el.textContent=m;el.classList.remove('hidden');setTimeout(function(){el.classList.add('hidden')},3200)}
+function can(action){if(settings.role==='admin')return true;if(settings.role==='frontdesk')return['book','wait','template','report','visit'].indexOf(action)>=0;return['visit','view'].indexOf(action)>=0}
+var currentTab='today';
+var TABS=[['today','today',0],['calendar','calendar',1],['appointments','appointments',0],['followup','followup',0],['therapists','therapists',1],['waitlist','waitlist',1],['visits','visits',1],['reports','reports',1],['templates','templates',0],['ai','ai',1],['settings','settings',0]];
+function renderTabs(){document.getElementById('tabs').innerHTML=TABS.filter(function(x){return settings.mode==='advanced'||!x[2]}).map(function(x){
+return '<button data-tab="'+x[0]+'" aria-current="'+(currentTab===x[0]?'page':'false')+'">'+esc(t(x[1]))+'</button>'}).join('');
+document.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){showTab(b.dataset.tab)}})}
+function showTab(tab){currentTab=tab;document.querySelectorAll('[data-panel]').forEach(function(p){p.classList.toggle('hidden',p.dataset.panel!==tab)});renderTabs();renderAll()}
+function apptItem(a,actions){
+return '<div class="item"><h3>'+esc(a.patient)+' <span class="badge">'+esc(t(a.status))+'</span></h3>'+
+'<div>'+esc(a.date)+' '+esc(a.start)+'–'+esc(a.end)+' · '+esc(therName(a.therapistId))+' · '+esc(a.service||'')+'</div>'+
+(a.phone?'<div class="muted">'+esc(a.phone)+'</div>':'')+(a.followupDate?'<div class="muted">'+esc(t('followupDate'))+': '+esc(a.followupDate)+'</div>':'')+
+(a.note?'<div class="muted">'+esc(a.note)+'</div>':'')+(actions||'')+'</div>'}
+function sortedAppts(list){return list.slice().sort(function(a,b){return(a.date+a.start)<(b.date+b.start)?-1:1})}
+function renderToday(){var td=todayISO(),list=sortedAppts(db.appointments.filter(function(a){return a.date===td}));
+var s=ClinicCore.stats(db.appointments,td,td),fu=ClinicCore.followupList(db.appointments,td,14);
+document.getElementById('todayStats').innerHTML=[[t('today'),s.total],[t('arrived'),s.arrived+s.done],[t('followup'),fu.length],[t('waitlist'),db.waitlist.length]]
+.map(function(x){return '<div class="card stat"><b>'+x[1]+'</b>'+esc(x[0])+'</div>'}).join('');
+document.getElementById('todayList').innerHTML=list.length?list.map(function(a){return apptItem(a,visitButtons(a))}).join(''):'<p class="muted">'+esc(t('empty'))+'</p>'}
+function visitButtons(a){var h='<p class="row no-print">';
+if(a.status==='booked')h+='<button class="btn small" data-checkin="'+a.id+'">'+esc(t('checkin'))+'</button>';
+if(a.status==='arrived')h+='<button class="btn small" data-complete="'+a.id+'">'+esc(t('complete'))+'</button>';
+return h+'</p>'}
+function renderCalendar(){var d=document.getElementById('calDate').value||todayISO();document.getElementById('calDate').value=d;
+var base=new Date(d+'T12:00:00');base.setDate(base.getDate()-base.getDay());
+var days=['sun','mon','tue','wed','thu','fri','sat'];
+document.getElementById('weekStrip').innerHTML=days.map(function(k,i){var iso=ClinicCore.addDays(base.toISOString().slice(0,10),i);
+var n=db.appointments.filter(function(a){return a.date===iso&&a.status!=='cancelled'}).length;
+return '<button data-day="'+iso+'" aria-pressed="'+(iso===d)+'">'+esc(t(k))+'<br>'+iso.slice(5)+'<br><span class="badge">'+n+'</span></button>'}).join('');
+document.querySelectorAll('[data-day]').forEach(function(b){b.onclick=function(){document.getElementById('calDate').value=b.dataset.day;renderCalendar()}});
+var list=sortedAppts(db.appointments.filter(function(a){return a.date===d}));
+document.getElementById('calList').innerHTML=list.length?list.map(function(a){return apptItem(a,visitButtons(a))}).join(''):'<p class="muted">'+esc(t('empty'))+'</p>'}
+function fillTherapistSelects(){var opts=db.therapists.map(function(x){return '<option value="'+x.id+'">'+esc(x.name)+'（'+esc(x.role||'')+'）</option>'}).join('');
+['fTherapist','wTherapist'].forEach(function(id){var el=document.getElementById(id),v=el.value;el.innerHTML=opts;if(v)el.value=v})}
+function renderAppts(){fillTherapistSelects();var q=(document.getElementById('searchBox').value||'').toLowerCase();
+var list=sortedAppts(db.appointments.filter(function(a){return!q||(a.patient+a.phone).toLowerCase().indexOf(q)>=0}));
+document.getElementById('apptList').innerHTML=list.length?list.map(function(a){return apptItem(a,
+'<p class="row no-print"><button class="btn small secondary" data-edit="'+a.id+'">'+esc(t('edit'))+'</button>'+
+'<button class="btn small warn" data-del="'+a.id+'">'+esc(t('del'))+'</button></p>')}).join(''):'<p class="muted">'+esc(t('empty'))+'</p>';
+document.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){editAppt(b.dataset.edit)}});
+document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(confirm(t('confirmDelete'))){db.appointments=db.appointments.filter(function(a){return a.id!==b.dataset.del});save();renderAll()}}})}
+function editAppt(id){var a=db.appointments.find(function(x){return x.id===id});if(!a)return;
+[['fId','id'],['fPatient','patient'],['fPhone','phone'],['fTherapist','therapistId'],['fDate','date'],['fStart','start'],['fEnd','end'],['fService','service'],['fStatus','status'],['fFollow','followupDate'],['fNote','note']]
+.forEach(function(p){document.getElementById(p[0]).value=a[p[1]]||''});window.scrollTo({top:0,behavior:'smooth'})}
+function renderFollow(){var list=ClinicCore.followupList(db.appointments,todayISO(),14);
+document.getElementById('followList').innerHTML=list.length?list.map(function(a){
+var badge=a.overdue?'<span class="badge over">'+esc(t('overdue'))+'</span>':a.dueToday?'<span class="badge today">'+esc(t('dueToday'))+'</span>':'<span class="badge">'+esc(t('upcoming'))+'</span>';
+return apptItem(a,'<p>'+badge+' '+esc(t('followupDate'))+': <strong>'+esc(a.followupDate)+'</strong></p>')}).join(''):'<p class="muted">'+esc(t('empty'))+'</p>'}
+function renderTher(){var days=['sun','mon','tue','wed','thu','fri','sat'];
+document.getElementById('therList').innerHTML=db.therapists.length?db.therapists.map(function(x){
+return '<div class="item"><h3>'+esc(x.name)+'</h3><div>'+esc(x.role||'')+' · '+x.days.map(function(d){return t(days[d])}).join(' ')+' '+esc(x.start)+'–'+esc(x.end)+' · '+esc(x.slot)+' min</div>'+
+((x.leave||[]).length?'<div class="muted">'+esc(t('leave'))+': '+esc(x.leave.join(', '))+'</div>':'')+
+'<p class="row"><button class="btn small secondary" data-tedit="'+x.id+'">'+esc(t('edit'))+'</button><button class="btn small warn" data-tdel="'+x.id+'">'+esc(t('del'))+'</button></p></div>'}).join(''):'<p class="muted">'+esc(t('empty'))+'</p>';
+document.querySelectorAll('[data-tedit]').forEach(function(b){b.onclick=function(){var x=db.therapists.find(function(v){return v.id===b.dataset.tedit});
+document.getElementById('tId').value=x.id;document.getElementById('tName').value=x.name;document.getElementById('tRole').value=x.role||'';
+document.getElementById('tStart').value=x.start;document.getElementById('tEnd').value=x.end;document.getElementById('tSlot').value=x.slot;
+document.getElementById('tLeave').value=(x.leave||[]).join(',');
+document.querySelectorAll('#tDays input').forEach(function(c){c.checked=x.days.indexOf(+c.value)>=0})}});
+document.querySelectorAll('[data-tdel]').forEach(function(b){b.onclick=function(){if(confirm(t('confirmDelete'))){db.therapists=db.therapists.filter(function(x){return x.id!==b.dataset.tdel});save();renderAll()}}})}
+function renderWait(){fillTherapistSelects();var list=ClinicCore.sortWaitlist(db.waitlist);
+document.getElementById('waitList').innerHTML=list.length?list.map(function(w,i){
+return '<div class="item"><h3>'+(i+1)+'. '+esc(w.patient)+' <span class="badge">'+esc(t(w.priority))+'</span></h3><div>'+esc(therName(w.therapistId))+' · '+esc(w.preferred||'')+'</div><div class="muted">'+esc(w.phone||'')+'</div>'+
+'<p class="row"><button class="btn small" data-promote="'+w.id+'">'+esc(t('promote'))+'</button><button class="btn small warn" data-wdel="'+w.id+'">'+esc(t('del'))+'</button></p></div>'}).join(''):'<p class="muted">'+esc(t('empty'))+'</p>';
+document.querySelectorAll('[data-wdel]').forEach(function(b){b.onclick=function(){db.waitlist=db.waitlist.filter(function(w){return w.id!==b.dataset.wdel});save();renderAll()}});
+document.querySelectorAll('[data-promote]').forEach(function(b){b.onclick=function(){var w=db.waitlist.find(function(x){return x.id===b.dataset.promote});
+showTab('appointments');document.getElementById('fPatient').value=w.patient;document.getElementById('fPhone').value=w.phone||'';
+document.getElementById('fTherapist').value=w.therapistId;document.getElementById('fDate').value=todayISO();
+db.waitlist=db.waitlist.filter(function(x){return x.id!==w.id});save();renderWait();toast(t('promote'))}})}
+function renderVisits(){var list=sortedAppts(db.appointments.filter(function(a){return a.date===todayISO()||a.arrival}));
+document.getElementById('visitList').innerHTML=list.length?list.map(function(a){
+return apptItem(a,(a.arrival?'<div>'+esc(t('arrival'))+': '+esc(a.arrival)+'</div>':'')+visitButtons(a))}).join(''):'<p class="muted">'+esc(t('empty'))+'</p>'}
+function renderReports(){var from=document.getElementById('rFrom').value,to=document.getElementById('rTo').value;
+var s=ClinicCore.stats(db.appointments,from,to);
+document.getElementById('reportStats').innerHTML=[[t('total'),s.total],[t('done'),s.done],[t('cancelled'),s.cancelled],[t('noshowRate'),s.noShowRate+'%'],[t('completion'),s.completionRate+'%']]
+.map(function(x){return '<div class="card stat"><b>'+x[1]+'</b>'+esc(x[0])+'</div>'}).join('');
+var rows=sortedAppts(db.appointments.filter(function(a){return(!from||a.date>=from)&&(!to||a.date<=to)}));
+document.getElementById('reportList').innerHTML=rows.map(function(a){return apptItem(a)}).join('')||'<p class="muted">'+esc(t('empty'))+'</p>'}
+function renderTemplates(){var sel=document.getElementById('tplAppt'),v=sel.value;
+sel.innerHTML=sortedAppts(db.appointments).map(function(a){return '<option value="'+a.id+'">'+esc(a.date+' '+a.start+' '+a.patient)+'</option>'}).join('');
+if(v)sel.value=v;updateTemplate()}
+function updateTemplate(){var a=db.appointments.find(function(x){return x.id===document.getElementById('tplAppt').value});
+var kind=document.getElementById('tplSel').value,key={confirm:'tplConfirm',reminder:'tplReminder',follow:'tplFollow',wait:'tplWait',cancel:'tplCancel'}[kind];
+document.getElementById('tplOut').value=a?ClinicCore.fillTemplate(t(key),{clinic:document.getElementById('clinicName').value,patient:a.patient,date:a.date,start:a.start,therapist:therName(a.therapistId),followup:a.followupDate||a.date}):''}
+var PROVIDERS=[['ollama','Ollama（本地）'],['lmstudio','LM Studio（本地）'],['jan','Jan（本地）'],['gpt4all','GPT4All（本地）'],['llamacpp','llama.cpp（本地）'],['groq','Groq（免費額度）'],['openrouter','OpenRouter（免費額度）'],['cloudflare','Cloudflare Workers AI（免費額度）'],['openai','OpenAI（付費）'],['claude','Claude（付費）']];
+function renderAgents(){document.getElementById('agentList').innerHTML=agents.map(function(a,i){
+return '<div class="item"><h3>'+esc(t('agent'))+' '+(i+1)+'</h3><div class="row"><div><label>'+esc(t('provider'))+'</label><select data-agent-provider="'+i+'">'+
+PROVIDERS.map(function(p){return '<option value="'+p[0]+'"'+(a.provider===p[0]?' selected':'')+'>'+esc(p[1])+'</option>'}).join('')+'</select></div>'+
+'<div><label>'+esc(t('model'))+'</label><input data-agent-model="'+i+'" value="'+esc(a.model)+'" placeholder="llama3.1"></div>'+
+'<div><label>'+esc(t('key'))+'</label><input type="password" data-agent-key="'+i+'" value="'+esc(a.key)+'" autocomplete="off"></div></div>'+
+'<label class="check"><input type="radio" name="agentUse" data-agent-use="'+i+'" '+(a.use?'checked':'')+'><span>'+esc(t('use'))+'</span></label>'+
+'<button class="btn small secondary" data-agent-test="'+i+'">'+esc(t('test'))+'</button> <span class="muted" id="agentMsg'+i+'"></span></div>'}).join('');
+document.querySelectorAll('[data-agent-provider]').forEach(function(el){el.onchange=function(){agents[+el.dataset.agentProvider].provider=el.value;saveAgents()}});
+document.querySelectorAll('[data-agent-model]').forEach(function(el){el.onchange=function(){agents[+el.dataset.agentModel].model=el.value;saveAgents()}});
+document.querySelectorAll('[data-agent-key]').forEach(function(el){el.onchange=function(){if(!can('ai')){toast(t('noPerm'));el.value='';return}agents[+el.dataset.agentKey].key=el.value;saveAgents();toast(t('saved'))}});
+document.querySelectorAll('[data-agent-use]').forEach(function(el){el.onchange=function(){agents.forEach(function(a,j){a.use=j===+el.dataset.agentUse});saveAgents()}});
+document.querySelectorAll('[data-agent-test]').forEach(function(el){el.onclick=function(){testAgent(+el.dataset.agentTest)}});
+document.getElementById('aiPreview').textContent=JSON.stringify(ClinicCore.anonymizeAggregate(db.appointments,db.waitlist),null,2)}
+function saveAgents(){localStorage.setItem(LS_KEYS,JSON.stringify(agents))}
+function agentBase(p){return{ollama:'http://localhost:11434',lmstudio:'http://localhost:1234',jan:'http://localhost:1337',gpt4all:'http://localhost:4891',llamacpp:'http://localhost:8080'}[p]}
+async function testAgent(i){var a=agents[i],msg=document.getElementById('agentMsg'+i),base=agentBase(a.provider);
+if(!base){msg.textContent=a.key?'Key saved on device. Cloud test sends no patient data.':'No key yet — local analysis still works.';return}
+msg.textContent='…';try{var r=await fetch(base+'/v1/models');msg.textContent=r.ok?'OK':'HTTP '+r.status}catch(e){msg.textContent='Cannot reach local agent (is it running?)'}}
+function renderAll(){renderToday();renderCalendar();renderAppts();renderFollow();renderTher();renderWait();renderVisits();renderReports();renderTemplates();renderAgents();
+document.querySelectorAll('[data-checkin]').forEach(function(b){b.onclick=function(){var a=db.appointments.find(function(x){return x.id===b.dataset.checkin});
+a.status='arrived';a.arrival=new Date().toTimeString().slice(0,5);save();renderAll();toast(t('arrived'))}});
+document.querySelectorAll('[data-complete]').forEach(function(b){b.onclick=function(){var a=db.appointments.find(function(x){return x.id===b.dataset.complete});
+a.status='done';save();renderAll();toast(t('done'))}});
+document.getElementById('permNote').textContent=t(settings.role==='admin'?'permAdmin':settings.role==='frontdesk'?'permFront':'permTher')}
+function applySettings(){document.documentElement.lang=settings.lang==='en'?'en':settings.lang==='zh-Hans'?'zh-Hans':'zh-Hant-HK';
+document.body.className=[settings.font,settings.contrast?'contrast':'',settings.motion?'reduce-motion':'',settings.low?'lowstim':''].join(' ');
+document.getElementById('langSel').value=settings.lang;document.getElementById('roleSel').value=settings.role;
+document.getElementById('fontSel').value=settings.font;document.getElementById('contrastChk').checked=settings.contrast;
+document.getElementById('motionChk').checked=settings.motion;document.getElementById('lowChk').checked=settings.low;
+document.getElementById('modeSimple').setAttribute('aria-pressed',settings.mode==='simple');
+document.getElementById('modeAdv').setAttribute('aria-pressed',settings.mode==='advanced');
+document.getElementById('lockBtn').classList.toggle('hidden',!settings.pinHash);
+document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=t(el.dataset.i18n)});
+ document.querySelectorAll('[data-day-label]').forEach(function(el){el.textContent=t(el.dataset.dayLabel)});
+if(settings.mode==='simple'&&TABS.find(function(x){return x[0]===currentTab&&x[2]}))currentTab='today';
+renderTabs();showTab(currentTab)}
+/* events */
+document.getElementById('langSel').onchange=function(e){settings.lang=e.target.value;save();applySettings()};
+document.getElementById('modeSimple').onclick=function(){settings.mode='simple';save();applySettings()};
+document.getElementById('modeAdv').onclick=function(){settings.mode='advanced';save();applySettings()};
+document.querySelectorAll('[data-goto]').forEach(function(b){b.onclick=function(){showTab(b.dataset.goto)}});
+document.getElementById('calDate').onchange=renderCalendar;
+document.getElementById('searchBox').oninput=renderAppts;
+document.getElementById('rFrom').onchange=renderReports;document.getElementById('rTo').onchange=renderReports;
+document.getElementById('tplSel').onchange=updateTemplate;document.getElementById('tplAppt').onchange=updateTemplate;
+document.getElementById('clinicName').oninput=updateTemplate;
+document.getElementById('copyTpl').onclick=async function(){try{await navigator.clipboard.writeText(document.getElementById('tplOut').value);toast(t('copied'))}
+catch(e){document.getElementById('tplOut').select();document.execCommand('copy');toast(t('copied'))}};
+document.getElementById('apptForm').onsubmit=function(e){e.preventDefault();if(!can('book'))return toast(t('noPerm'));
+var cand={id:document.getElementById('fId').value||uid(),patient:document.getElementById('fPatient').value.trim(),
+phone:document.getElementById('fPhone').value.trim(),therapistId:document.getElementById('fTherapist').value,
+date:document.getElementById('fDate').value,start:document.getElementById('fStart').value,end:document.getElementById('fEnd').value,
+service:document.getElementById('fService').value,status:document.getElementById('fStatus').value,
+followupDate:document.getElementById('fFollow').value,note:document.getElementById('fNote').value.trim(),arrival:''};
+var msg=document.getElementById('formMsg');
+if(ClinicCore.validateAppointment(cand).length){msg.textContent=t('invalid');return}
+if(ClinicCore.findConflicts(db.appointments,cand,cand.id).length){msg.textContent=t('conflict');return}
+var ther=db.therapists.find(function(x){return x.id===cand.therapistId});
+msg.textContent=ClinicCore.withinSchedule(ther,cand.date,cand.start,cand.end)?'':t('outside');
+var i=db.appointments.findIndex(function(a){return a.id===cand.id});
+if(i>=0){cand.arrival=db.appointments[i].arrival||'';db.appointments[i]=cand}else db.appointments.push(cand);
+save();renderAll();toast(t('saved'));e.target.reset();document.getElementById('fId').value='';document.getElementById('fDate').value=todayISO()};
+document.getElementById('resetForm').onclick=function(){document.getElementById('apptForm').reset();document.getElementById('fId').value='';document.getElementById('fDate').value=todayISO()};
+document.getElementById('therForm').onsubmit=function(e){e.preventDefault();if(settings.role!=='admin')return toast(t('noPerm'));
+var days=[].map.call(document.querySelectorAll('#tDays input:checked'),function(c){return +c.value});
+var x={id:document.getElementById('tId').value||uid(),name:document.getElementById('tName').value.trim(),
+role:document.getElementById('tRole').value.trim(),days:days,start:document.getElementById('tStart').value,
+end:document.getElementById('tEnd').value,slot:+document.getElementById('tSlot').value||45,
+leave:document.getElementById('tLeave').value.split(',').map(function(s){return s.trim()}).filter(Boolean)};
+var i=db.therapists.findIndex(function(v){return v.id===x.id});if(i>=0)db.therapists[i]=x;else db.therapists.push(x);
+save();renderAll();toast(t('saved'))};
+document.getElementById('waitForm').onsubmit=function(e){e.preventDefault();if(!can('wait'))return toast(t('noPerm'));
+db.waitlist.push({id:uid(),patient:document.getElementById('wPatient').value.trim(),phone:document.getElementById('wPhone').value.trim(),
+therapistId:document.getElementById('wTherapist').value,preferred:document.getElementById('wPref').value.trim(),
+priority:document.getElementById('wPriority').value,createdAt:new Date().toISOString()});
+save();renderAll();e.target.reset();toast(t('saved'))};
+document.getElementById('csvBtn').onclick=function(){if(!can('report'))return toast(t('noPerm'));
+var from=document.getElementById('rFrom').value,to=document.getElementById('rTo').value;
+var rows=sortedAppts(db.appointments.filter(function(a){return(!from||a.date>=from)&&(!to||a.date<=to)}))
+.map(function(a){return Object.assign({},a,{therapist:therName(a.therapistId)})});
+var csv=ClinicCore.toCSV(rows,[{key:'date',label:'Date'},{key:'start',label:'Start'},{key:'end',label:'End'},{key:'patient',label:'Patient'},{key:'phone',label:'Phone'},{key:'therapist',label:'Therapist'},{key:'service',label:'Service'},{key:'status',label:'Status'},{key:'followupDate',label:'Follow-up'}]);
+download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'clinic-appointments.csv')};
+document.getElementById('printBtn').onclick=function(){window.print()};
+function download(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+document.getElementById('exportBtn').onclick=function(){if(settings.role==='therapist')return toast(t('noPerm'));
+var data=ClinicCore.sanitizeExport({therapists:db.therapists,appointments:db.appointments,waitlist:db.waitlist,
+agents:agents.map(function(a){return{provider:a.provider,model:a.model}}),settings:{lang:settings.lang,mode:settings.mode}});
+download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'clinicbookinghub-backup.json');toast(t('saved'))};
+document.getElementById('importFile').onchange=function(e){var f=e.target.files[0];if(!f)return;f.text().then(function(txt){
+try{var d=JSON.parse(txt);if(!d.therapists||!d.appointments)throw 0;
+db={therapists:d.therapists,appointments:d.appointments,waitlist:d.waitlist||[]};save();renderAll();toast(t('saved'))}
+catch(err){toast('Invalid file')}})};
+document.getElementById('demoBtn').onclick=function(){db=demoData();save();renderAll();toast(t('saved'))};
+document.getElementById('clearBtn').onclick=function(){if(settings.role!=='admin')return toast(t('noPerm'));
+if(confirm(t('confirmDelete'))){db={therapists:[],appointments:[],waitlist:[]};save();renderAll()}};
+document.getElementById('roleSel').onchange=function(e){settings.role=e.target.value;save();renderAll()};
+document.getElementById('fontSel').onchange=function(e){settings.font=e.target.value;save();applySettings()};
+document.getElementById('contrastChk').onchange=function(e){settings.contrast=e.target.checked;save();applySettings()};
+document.getElementById('motionChk').onchange=function(e){settings.motion=e.target.checked;save();applySettings()};
+document.getElementById('lowChk').onchange=function(e){settings.low=e.target.checked;save();applySettings()};
+async function hashPin(pin){var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('clinic:'+pin));
+return[].map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,'0')}).join('')}
+document.getElementById('savePin').onclick=async function(){if(settings.role!=='admin')return toast(t('noPerm'));
+var pin=document.getElementById('newPin').value.trim();
+if(pin&&!/^\d{4,8}$/.test(pin))return toast('PIN 4–8 digits');
+settings.pinHash=pin?await hashPin(pin):'';save();applySettings();toast(t('saved'))};
+document.getElementById('lockBtn').onclick=function(){document.getElementById('lockScreen').classList.remove('hidden');document.getElementById('pinInput').focus()};
+document.getElementById('unlockBtn').onclick=async function(){var pin=document.getElementById('pinInput').value;
+if(await hashPin(pin)===settings.pinHash){document.getElementById('lockScreen').classList.add('hidden');document.getElementById('pinInput').value=''}
+else document.getElementById('lockMsg').textContent='PIN incorrect / 不正確'};
+document.getElementById('readBtn').onclick=function(){if(!('speechSynthesis' in window))return toast('TTS not supported');
+speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(document.querySelector('main').innerText.slice(0,600));
+u.lang=settings.lang==='en'?'en-GB':settings.lang==='zh-Hans'?'zh-CN':'zh-HK';speechSynthesis.speak(u)};
+document.getElementById('localAnalyse').onclick=function(){var r=ClinicCore.localAnalysis(db.appointments,db.waitlist);
+document.getElementById('aiResult').innerHTML='<div class="item">'+r.tips.map(function(x){
+if(x.indexOf('busyHour:')===0)return esc(t('busyHour').replace('{h}',x.split(':')[1]));return esc(t(x))}).join('<br>')+
+'<br><span class="muted">'+esc(t('total'))+': '+r.stats.total+' · '+esc(t('noshowRate'))+': '+r.stats.noShowRate+'%</span></div>'};
+document.getElementById('cloudAnalyse').onclick=async function(){
+if(!document.getElementById('aiConfirm').checked)return toast(t('sendConfirm'));
+var a=agents.find(function(x){return x.use})||agents[0],agg=ClinicCore.anonymizeAggregate(db.appointments,db.waitlist);
+var prompt='You are a clinic admin analyst. Use only this anonymous aggregate, give 3 practical scheduling suggestions. No medical advice.\n'+JSON.stringify(agg);
+var base=agentBase(a.provider),out=document.getElementById('aiResult');out.textContent='…';
+try{var url,headers={'Content-Type':'application/json'};
+if(base){url=base+'/v1/chat/completions'}
+else if(a.provider==='groq')url='https://api.groq.com/openai/v1/chat/completions';
+else if(a.provider==='openrouter')url='https://openrouter.ai/api/v1/chat/completions';
+else if(a.provider==='openai')url='https://api.openai.com/v1/chat/completions';
+else{out.innerHTML='<div class="item">This provider needs its own API format — use local analysis or an OpenAI-compatible agent. No data was sent.</div>';return}
+if(a.key)headers.Authorization='Bearer '+a.key;
+var r=await fetch(url,{method:'POST',headers:headers,body:JSON.stringify({model:a.model||'llama3.1',messages:[{role:'user',content:prompt}]})});
+var j=await r.json();var txt=j.choices&&j.choices[0]&&j.choices[0].message.content;
+out.innerHTML='<div class="item">'+esc(txt||JSON.stringify(j).slice(0,800))+'</div>';
+}catch(e){out.innerHTML='<div class="item">Agent unreachable — fell back to local analysis. / 本機分析：</div>';document.getElementById('localAnalyse').click()}};
+document.getElementById('dismissUpdate').onclick=function(){settings.dismissedVersion=document.getElementById('updateBanner').dataset.v||'';save();
+document.getElementById('updateBanner').classList.add('hidden')};
+/* init */
+(function(){var days=['sun','mon','tue','wed','thu','fri','sat'];
+document.getElementById('tDays').innerHTML=days.map(function(k,i){return '<label><input type="checkbox" value="'+i+'"'+(i>0&&i<6?' checked':'')+'><span data-day-label="'+k+'">'+k+'</span></label>'}).join('');
+document.getElementById('fDate').value=todayISO();document.getElementById('calDate').value=todayISO();
+document.getElementById('rFrom').value=ClinicCore.addDays(todayISO(),-30);document.getElementById('rTo').value=ClinicCore.addDays(todayISO(),30);
+applySettings();
+if(settings.pinHash)document.getElementById('lockScreen').classList.remove('hidden');
+fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(v){
+if(v.version&&v.version!==APP_VERSION&&settings.dismissedVersion!==v.version){
+var b=document.getElementById('updateBanner');b.dataset.v=v.version;b.classList.remove('hidden')}}).catch(function(){});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
